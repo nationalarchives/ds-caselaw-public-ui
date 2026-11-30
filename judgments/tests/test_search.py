@@ -144,7 +144,7 @@ class TestSearchResults(TestCase):
         search_response.total = 1
         search_response.results = [
             SearchResultFactory.build(
-                date=datetime.datetime(1000, 1, 1),  # noqa: DTZ001
+                date=datetime.datetime(1000, 1, 1),
             )
         ]
         mock_search_judgments_and_parse_response.return_value = search_response

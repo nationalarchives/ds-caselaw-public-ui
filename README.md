@@ -9,6 +9,12 @@ This repository is part of the [Find Case Law](https://caselaw.nationalarchives.
 
 A public interface to the service, allowing users to search archived items of case law.
 
+## Python support
+
+The minimum supported Python version is **3.12**, matching the requirement of the
+pinned Django version. Python 3.10 and 3.11 are not supported. Mypy and Ruff target
+Python 3.12; Docker and CI use Python 3.15.
+
 ## Local development
 
 This project uses Docker to create a consistent environment for local development.

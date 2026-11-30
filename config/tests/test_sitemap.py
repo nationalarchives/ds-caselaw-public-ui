@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import patch
 
 from caselawclient.factories import SearchResultFactory
@@ -15,12 +15,12 @@ class MockCourtYearSearchResult(FakeSearchResponseBaseClass):
         SearchResultFactory.build(
             uri="d-a1b2c3",
             slug="test/2025/123",
-            transformation_date=datetime(2025, 1, 1, 1, 23, tzinfo=timezone.utc).isoformat(),
+            transformation_date=datetime(2025, 1, 1, 1, 23, tzinfo=UTC).isoformat(),
         ),
         SearchResultFactory.build(
             uri="d-d4e5f6",
             slug="test/2025/456",
-            transformation_date=datetime(2025, 2, 2, 4, 56, tzinfo=timezone.utc).isoformat(),
+            transformation_date=datetime(2025, 2, 2, 4, 56, tzinfo=UTC).isoformat(),
         ),
     ]
 
