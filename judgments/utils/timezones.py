@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from zoneinfo import ZoneInfo
 
 LONDON = ZoneInfo("Europe/London")
-UTC = timezone.utc
 
 
 def utc_now() -> datetime:
@@ -25,7 +24,7 @@ def as_utc_datetime(value: datetime | str) -> datetime:
     Naive datetimes/strings are treated as UTC (storage-layer contract).
     """
     if isinstance(value, str):
-        value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        value = datetime.fromisoformat(value)
     if value.tzinfo is None:
         return value.replace(tzinfo=UTC)
     return value.astimezone(UTC)

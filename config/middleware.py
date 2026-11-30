@@ -1,11 +1,10 @@
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 from urllib.parse import urlencode
 
 from django.http.response import HttpResponseRedirectBase
 from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils.cache import patch_cache_control
-from typing_extensions import NotRequired
 
 
 class _LinkHeader(TypedDict):
