@@ -70,7 +70,7 @@ export default defineConfig(({ command }) => ({
     rollupOptions: {
       input: [
         "javascript/app.js",
-        "javascript/document_navigation.js",
+        "javascript/document_navigation.ts",
         "javascript/document_search_links.ts",
         "javascript/document_paragraph_tooltip_anchors.js",
         "javascript/feedback_link.js",
