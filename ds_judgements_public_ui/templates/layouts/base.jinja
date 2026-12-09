@@ -85,7 +85,7 @@
           {% call heading(tag="h2") %}
             Help us improve this service
           {% endcall %}
-          {% call button(variant="secondary", href=feedback_survey_link) %}
+          {% call button(variant="secondary", href=feedback_survey_link, attrs={"data-feedback-link": ""}) %}
             Take a short survey
           {% endcall %}
         {% endcall %}
@@ -138,6 +138,7 @@
       {% endcall %}
     {% endblock footer %}
     {{ vite_asset("javascript/app.js") }}
+    {{ vite_asset("javascript/feedback_link.ts") }}
     {% block javascript %}
     {% endblock javascript %}
   </body>
