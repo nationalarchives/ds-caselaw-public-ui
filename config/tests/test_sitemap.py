@@ -1,75 +1,99 @@
-from datetime import UTC, datetime
 from unittest.mock import patch
 
-from caselawclient.factories import SearchResultFactory
 from django.test import TestCase
 from django.urls import reverse
 
-from config.views.sitemaps import SitemapStaticView
-from judgments.models import CourtDates
-from judgments.tests.fixture_data import FakeSearchResponse, FakeSearchResponseBaseClass
-
-
-class MockCourtYearSearchResult(FakeSearchResponseBaseClass):
-    results = [
-        SearchResultFactory.build(
-            uri="d-a1b2c3",
-            slug="test/2025/123",
-            transformation_date=datetime(2025, 1, 1, 1, 23, tzinfo=UTC).isoformat(),
-        ),
-        SearchResultFactory.build(
-            uri="d-d4e5f6",
-            slug="test/2025/456",
-            transformation_date=datetime(2025, 2, 2, 4, 56, tzinfo=UTC).isoformat(),
-        ),
-    ]
+from config.views.sitemaps import SITEMAP_CACHE_MAX_AGE, SitemapStaticView
+from judgments.models.court_dates import CourtDates
+from judgments.models.sitemap import Sitemap
+from judgments.tests.fixture_data import FakeSearchResponse
 
 
 class TestSitemaps(TestCase):
     def setUp(self):
         CourtDates.objects.create(param="testcourt", start_year=2023, end_year=2025)
         CourtDates.objects.create(param="testcourt/b", start_year=2025, end_year=2025)
+        Sitemap.objects.create(
+            court_param="testcourt",
+            year=2023,
+            month=None,
+            items=[{"slug": "test/2023/1", "lastmod": "2023-06-01"}],
+        )
+        Sitemap.objects.create(
+            court_param="testcourt",
+            year=2025,
+            month=1,
+            items=[{"slug": "test/2025/1", "lastmod": "2025-01-15"}],
+        )
+        Sitemap.objects.create(
+            court_param="testcourt/b",
+            year=2025,
+            month=None,
+            items=[
+                {"slug": "test/2025/123", "lastmod": "2025-01-01"},
+                {"slug": "test/2025/456", "lastmod": "2025-02-02"},
+            ],
+        )
 
     def test_sitemap_index_returns_expected_values(self):
         response = self.client.get("/sitemap.xml")
 
         assert response.status_code == 200
+        assert response.headers["Cache-Control"] == f"max-age={SITEMAP_CACHE_MAX_AGE}, public"
 
         self.assertContains(response, "sitemap-static.xml")
         self.assertContains(response, "sitemap-courts.xml")
         self.assertContains(response, "sitemap-court-testcourt-2023.xml")
-        self.assertContains(response, "sitemap-court-testcourt-2024.xml")
-        self.assertContains(response, "sitemap-court-testcourt-2025.xml")
+        self.assertNotContains(response, "sitemap-court-testcourt-2024.xml")
+        self.assertContains(response, "sitemap-court-testcourt-2025-1.xml")
         self.assertContains(response, "sitemap-court-testcourt/b-2025.xml")
 
     def test_sitemap_static(self):
         response = self.client.get("/sitemap-static.xml")
 
         assert response.status_code == 200
+        assert response.headers["Cache-Control"] == f"max-age={SITEMAP_CACHE_MAX_AGE}, public"
 
     def test_sitemap_courts(self):
         response = self.client.get("/sitemap-courts.xml")
 
         assert response.status_code == 200
+        assert response.headers["Cache-Control"] == f"max-age={SITEMAP_CACHE_MAX_AGE}, public"
 
         self.assertContains(response, "courts-and-tribunals/testcourt")
         self.assertContains(response, "courts-and-tribunals/testcourt/b")
 
-    @patch("config.views.sitemaps.search_judgments_and_parse_response")
-    def test_sitemap_court_year(self, mock_search_judgments_and_parse_response):
-        mock_search_judgments_and_parse_response.return_value = MockCourtYearSearchResult()
-
+    def test_sitemap_court_year(self):
         response = self.client.get("/sitemap-court-testcourt/b-2025.xml")
 
         assert response.status_code == 200
+        assert response.headers["Cache-Control"] == f"max-age={SITEMAP_CACHE_MAX_AGE}, public"
 
         self.assertContains(response, "/test/2025/123")
-        self.assertNotContains(response, "d-a1b2c3")
         self.assertContains(response, "2025-01-01")
-
         self.assertContains(response, "/test/2025/456")
-        self.assertNotContains(response, "d-d4e5f6")
         self.assertContains(response, "2025-02-02")
+
+    def test_sitemap_court_month(self):
+        Sitemap.objects.create(
+            court_param="testcourt/b",
+            year=2025,
+            month=3,
+            items=[{"slug": "test/2025/789", "lastmod": "2025-03-10"}],
+        )
+
+        response = self.client.get("/sitemap-court-testcourt/b-2025-3.xml")
+
+        assert response.status_code == 200
+        self.assertContains(response, "/test/2025/789")
+        self.assertContains(response, "2025-03-10")
+
+    def test_sitemap_court_missing_returns_404(self):
+        response = self.client.get("/sitemap-court-testcourt-2024.xml")
+        assert response.status_code == 404
+
+        response = self.client.get("/sitemap-court-testcourt-2025-2.xml")
+        assert response.status_code == 404
 
     @patch("config.views.courts.api_client")
     @patch("judgments.templatetags.court_utils.search_judgments_and_parse_response")

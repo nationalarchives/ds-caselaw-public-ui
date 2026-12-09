@@ -1,52 +1,51 @@
-import datetime
 from typing import Any
 
-from caselawclient.Client import MarklogicResourceNotFoundError
-from caselawclient.client_helpers.search_helpers import (
-    search_judgments_and_parse_response,
-)
-from caselawclient.search_parameters import SearchParameters
 from django.http import Http404
 from django.urls import reverse
-from django.views.generic.base import TemplateResponseMixin, TemplateView
+from django.utils.cache import patch_cache_control
+from django.views.generic.base import TemplateView
 
 from judgments.models.court_dates import CourtDates
-from judgments.utils import api_client
-from judgments.utils.timezones import as_utc_datetime
+from judgments.models.sitemap import Sitemap
+
+SITEMAP_CACHE_MAX_AGE = 12 * 60 * 60
 
 
-class SitemapIndexView(TemplateView, TemplateResponseMixin):
+class SitemapBaseView(TemplateView):
     content_type = "application/xml"
+    cache_max_age = SITEMAP_CACHE_MAX_AGE
+
+    def dispatch(self, request, *args, **kwargs):
+        response = super().dispatch(request, *args, **kwargs)
+        patch_cache_control(response, max_age=self.cache_max_age, public=True)
+        return response
+
+
+class SitemapIndexView(SitemapBaseView):
     template_name = "sitemaps/index.xml"
 
     def get_context_data(self, **kwargs) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
 
-        # This is a list of the names of URLs for other sitemaps to appear in the index
         map_url_names = [
             "sitemap_static",
             "sitemap_courts",
         ]
 
-        # Build full URLs for all of the above, and put them in the context variable
-        context["maps"] = [self.request.build_absolute_uri(reverse(map)) for map in map_url_names]
+        context["maps"] = [self.request.build_absolute_uri(reverse(map_name)) for map_name in map_url_names]
 
-        # Dynamically append a sitemap for each court
-        for court in CourtDates.objects.all():
-            for year in range(court.start_year, court.end_year + 1):
-                context["maps"].append(
-                    self.request.build_absolute_uri(
-                        reverse("sitemap_court", kwargs={"code": court.param, "year": year})
-                    )
-                )
+        for court_param, year, month in Sitemap.objects.values_list("court_param", "year", "month"):
+            if month is not None:
+                url = reverse("sitemap_court_month", kwargs={"code": court_param, "year": year, "month": month})
+            else:
+                url = reverse("sitemap_court", kwargs={"code": court_param, "year": year})
+            context["maps"].append(self.request.build_absolute_uri(url))
 
         return context
 
 
-class SitemapStaticView(TemplateView, TemplateResponseMixin):
-    content_type = "application/xml"
+class SitemapStaticView(SitemapBaseView):
     template_name = "sitemaps/sitemap.xml"
-    # This is a list of the names of URLs to reverse and include in the map
     url_names = [
         "home",
         # Understanding case law
@@ -90,8 +89,7 @@ class SitemapStaticView(TemplateView, TemplateResponseMixin):
         return context
 
 
-class SitemapCourtsView(TemplateView, TemplateResponseMixin):
-    content_type = "application/xml"
+class SitemapCourtsView(SitemapBaseView):
     template_name = "sitemaps/sitemap.xml"
 
     def get_context_data(self, **kwargs) -> dict[str, Any]:
@@ -105,36 +103,27 @@ class SitemapCourtsView(TemplateView, TemplateResponseMixin):
         return context
 
 
-class SitemapCourtView(TemplateView, TemplateResponseMixin):
-    content_type = "application/xml"
+class SitemapCourtView(SitemapBaseView):
     template_name = "sitemaps/sitemap.xml"
 
     def get_context_data(self, **kwargs) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
 
-        court_query = self.kwargs.get("code")
-        year: int | None = self.kwargs.get("year")
+        court_param = self.kwargs.get("code")
+        year = self.kwargs.get("year")
+        month = self.kwargs.get("month")
 
         try:
-            search_parameters = SearchParameters(
-                court=court_query if court_query else None,
-                date_from=(datetime.date(year=year, month=1, day=1).strftime("%Y-%m-%d") if year else None),
-                date_to=(datetime.date(year=year, month=12, day=31).strftime("%Y-%m-%d") if year else None),
-                order="-date",
-                page=1,
-                page_size=50000,
-            )
-            search_response = search_judgments_and_parse_response(api_client, search_parameters)
-
-            context["items"] = [
-                {
-                    "url": self.request.build_absolute_uri("/" + result.slug),
-                    "lastmod": as_utc_datetime(result.transformation_date).date().isoformat(),
-                }
-                for result in search_response.results
-            ]
-
-        except MarklogicResourceNotFoundError:
+            sitemap = Sitemap.objects.get(court_param=court_param, year=year, month=month)
+        except Sitemap.DoesNotExist:
             raise Http404()
+
+        context["items"] = [
+            {
+                "url": self.request.build_absolute_uri("/" + item["slug"]),
+                "lastmod": item["lastmod"],
+            }
+            for item in sitemap.items
+        ]
 
         return context
