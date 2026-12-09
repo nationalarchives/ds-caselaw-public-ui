@@ -76,7 +76,7 @@ export default defineConfig(({ command }) => ({
         "javascript/feedback_link.js",
         "javascript/gtm_script.js",
         "javascript/highlight_text.js",
-        "javascript/location_picker.js",
+        "javascript/location_picker.ts",
         "javascript/manage_filters.js",
         "javascript/transactional_licence_form.js",
         "javascript/stateful_details.ts",
