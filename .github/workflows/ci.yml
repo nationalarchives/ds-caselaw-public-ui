@@ -108,7 +108,7 @@ jobs:
             .
 
       - name: Build production image
-        run: docker compose -f docker-compose.yml -f docker-compose.prod-test.yml build django
+        run: docker compose -f docker-compose.yml -f docker-compose.prod-test.yml build --build-arg GIT_SHA=${{ github.sha }} django
 
       - name: Scan production image with Wiz
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository

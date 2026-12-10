@@ -151,6 +151,9 @@ RUN mkdir -p ${APP_HOME}/media ${APP_HOME}/logs ${APP_HOME}/staticfiles \
     ${APP_HOME}/logs \
     ${APP_HOME}/staticfiles
 
+ARG GIT_SHA=unknown
+ENV GIT_SHA=${GIT_SHA}
+
 # Run as non-root user in production
 # User can write to media/logs/staticfiles but cannot modify application code
 USER django

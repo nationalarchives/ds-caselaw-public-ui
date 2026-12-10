@@ -302,6 +302,7 @@ LOGGING = {
 # ------------------------------------------------------------------------------
 APPEND_SLASH = False
 WHITENOISE_MAX_AGE = 3600  # set Cache-Control header on static-served images
+GIT_SHA = env("GIT_SHA", default="unknown")
 
 MARKLOGIC_HOST = env("MARKLOGIC_HOST", default=None)
 MARKLOGIC_USER = env("MARKLOGIC_USER", default=None)
