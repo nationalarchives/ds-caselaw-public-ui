@@ -2,8 +2,7 @@ import math
 import re
 from functools import lru_cache
 from time import time
-from typing import Any, Literal, TypedDict, overload
-from urllib.parse import parse_qs, urlparse
+from typing import Any, Literal, overload
 
 from caselawclient.Client import DEFAULT_USER_AGENT, MarklogicApiClient
 from caselawclient.errors import DocumentNotFoundError
@@ -151,35 +150,6 @@ def paginator(current_page: int, total, size_per_page: int = RESULTS_PER_PAGE):
         "number_of_pages": number_of_pages,
         "page_range": page_range,
     }
-
-
-class SearchContextDict(TypedDict):
-    search_url: str
-    query: str | None
-
-
-def search_context_from_url(url) -> dict | None:
-    """
-    We only display the 'back' link on a judgment detail page if the user
-    navigated from a search result page. This method determines if the referrer
-    corresponds to a search result page, and conditionally returns the link if so.
-    """
-    if url:
-        parsed_url = urlparse(url)
-        is_search_link = parsed_url.path in [
-            "/search",
-            "/search/advanced",
-        ]
-
-        if is_search_link:
-            query_elements = parse_qs(parsed_url.query).get("query", None)
-            query = query_elements[0] if query_elements else None
-
-            return {
-                "search_url": url,
-                "query": query,
-            }
-    return None
 
 
 def has_filters(query_params, exclude=None):
