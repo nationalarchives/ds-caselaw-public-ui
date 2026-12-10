@@ -211,7 +211,7 @@ class TestGenerateSitemaps(TestCase):
             items=[{"slug": "ewca/civ/2003/existing", "lastmod": "2003-01-01"}],
         )
 
-        class FailingResultsResponse(FakeSearchResponseBaseClass):
+        class FailingResultsResponse:
             @property
             def results(self):
                 raise TimeoutError("timed out")
