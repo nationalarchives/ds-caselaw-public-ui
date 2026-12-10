@@ -125,10 +125,10 @@
     }
 
     &:focus {
+      @include focus-default;
+
       background-color: transparent;
       box-shadow: none;
-
-      @include focus-default;
     }
 
     @media (min-width: $grid-breakpoint-medium) {
