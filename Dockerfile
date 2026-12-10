@@ -151,6 +151,8 @@ RUN mkdir -p ${APP_HOME}/media ${APP_HOME}/logs ${APP_HOME}/staticfiles \
     ${APP_HOME}/logs \
     ${APP_HOME}/staticfiles
 
+RUN date -u +"%Y-%m-%dT%H:%M:%SZ" > ${APP_HOME}/BUILD_TIMESTAMP
+
 # Run as non-root user in production
 # User can write to media/logs/staticfiles but cannot modify application code
 USER django
