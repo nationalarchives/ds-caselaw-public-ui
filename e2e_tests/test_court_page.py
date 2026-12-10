@@ -17,7 +17,6 @@ courts_and_tribunals = [
     "ewhc/admlty",
     "ewhc/kb",
     "ukpc",
-    "ewca",
     "eat",
     "ewcc",
     "ewca/crim",
@@ -42,11 +41,9 @@ courts_and_tribunals = [
     "ukiptrib",
     "ewfc",
     "ewcop",
-    "ukftt",
     "ewcr",
     "siac",
     "poac",
-    "ewhc",
 ]
 
 
