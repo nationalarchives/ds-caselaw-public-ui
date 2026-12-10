@@ -5,6 +5,8 @@ from caselawclient.Client import MarklogicResourceNotFoundError
 from caselawclient.client_helpers.search_helpers import (
     search_judgments_and_parse_response,
 )
+from caselawclient.responses.search_response import SearchResponse
+from caselawclient.responses.search_result import SearchResult
 from caselawclient.search_parameters import SearchParameters
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
@@ -16,10 +18,20 @@ from judgments.utils import api_client
 from judgments.utils.timezones import as_utc_datetime
 
 DEFAULT_MONTHLY_THRESHOLD = 1000
-DEFAULT_PAGE_SIZE = 200
+DEFAULT_PAGE_SIZE = 1000
 
 
-def _serialize_result(result) -> dict[str, str]:
+def _results_without_metadata(search_response: SearchResponse) -> list[SearchResult]:
+    # SearchResponse.results triggers a second MarkLogic request for document
+    # properties (editor fields and title metadata) that sitemaps never use.
+    result_nodes = search_response.node.xpath(
+        "//search:response/search:result",
+        namespaces=search_response.NAMESPACES,
+    )
+    return [SearchResult(node, search_response.client) for node in result_nodes]
+
+
+def _serialize_result(result: SearchResult) -> dict[str, str]:
     return {
         "slug": result.slug,
         "lastmod": as_utc_datetime(result.transformation_date).date().isoformat(),
@@ -86,8 +98,8 @@ class Command(BaseCommand):
         ]
         Sitemap.objects.filter(id__in=stale_ids).delete()
 
-    def _fetch_court_year_results(self, court_param: str, year: int, page_size: int) -> list:
-        results = []
+    def _fetch_court_year_results(self, court_param: str, year: int, page_size: int) -> list[SearchResult]:
+        results: list[SearchResult] = []
         page = 1
         date_from = datetime.date(year=year, month=1, day=1).strftime("%Y-%m-%d")
         date_to = datetime.date(year=year, month=12, day=31).strftime("%Y-%m-%d")
@@ -102,9 +114,9 @@ class Command(BaseCommand):
                 page_size=page_size,
             )
             search_response = search_judgments_and_parse_response(api_client, search_parameters)
-            page_results = search_response.results
+            page_results = _results_without_metadata(search_response)
             results.extend(page_results)
-            if len(page_results) < page_size:
+            if not page_results or len(results) >= search_response.total or len(page_results) < page_size:
                 break
             page += 1
 
