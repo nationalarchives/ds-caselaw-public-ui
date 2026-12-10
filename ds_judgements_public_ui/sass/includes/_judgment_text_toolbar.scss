@@ -10,14 +10,14 @@
   }
 
   &__container {
+    @include container;
+
     display: flex;
     flex-flow: column wrap;
     place-content: center center;
     align-items: center;
 
     margin: auto;
-
-    @include container;
 
     > div {
       @media (max-width: $grid-breakpoint-small) {
@@ -30,6 +30,8 @@
   }
 
   &__download-options-link {
+    @include link;
+
     position: relative;
 
     display: inline-block;
@@ -56,8 +58,6 @@
     @media (min-width: $grid-breakpoint-small) {
       padding-right: $space-8;
     }
-
-    @include link;
   }
 
   &__actions {
