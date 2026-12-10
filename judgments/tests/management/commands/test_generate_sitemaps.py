@@ -156,3 +156,83 @@ class TestGenerateSitemaps(TestCase):
 
         assert not Sitemap.objects.filter(court_param="uksc", year=2023).exists()
         assert not Sitemap.objects.filter(court_param="removed").exists()
+
+    @patch("judgments.management.commands.generate_sitemaps.search_judgments_and_parse_response")
+    def test_paginates_results_across_multiple_pages(self, mock_search):
+        CourtDates.objects.create(param="ewca/civ", start_year=2003, end_year=2003)
+        mock_search.side_effect = [
+            _make_response(
+                [
+                    SearchResultFactory.build(
+                        slug="ewca/civ/2003/1",
+                        date=date(2003, 1, 10),
+                        transformation_date="2003-01-11T12:00:00",
+                    ),
+                    SearchResultFactory.build(
+                        slug="ewca/civ/2003/2",
+                        date=date(2003, 2, 10),
+                        transformation_date="2003-02-11T12:00:00",
+                    ),
+                ]
+            ),
+            _make_response(
+                [
+                    SearchResultFactory.build(
+                        slug="ewca/civ/2003/3",
+                        date=date(2003, 3, 10),
+                        transformation_date="2003-03-11T12:00:00",
+                    ),
+                ]
+            ),
+        ]
+
+        call_command("generate_sitemaps", "--page-size", "2", stdout=StringIO())
+
+        assert mock_search.call_count == 2
+        assert mock_search.call_args_list[0].args[1].page == 1
+        assert mock_search.call_args_list[0].args[1].page_size == 2
+        assert mock_search.call_args_list[1].args[1].page == 2
+        assert mock_search.call_args_list[1].args[1].page_size == 2
+
+        sitemap = Sitemap.objects.get(court_param="ewca/civ", year=2003, month=None)
+        assert sitemap.items == [
+            {"slug": "ewca/civ/2003/1", "lastmod": "2003-01-11"},
+            {"slug": "ewca/civ/2003/2", "lastmod": "2003-02-11"},
+            {"slug": "ewca/civ/2003/3", "lastmod": "2003-03-11"},
+        ]
+
+    @patch("judgments.management.commands.generate_sitemaps.search_judgments_and_parse_response")
+    def test_error_reading_results_property_preserves_existing_sitemap_and_continues(self, mock_search):
+        CourtDates.objects.create(param="ewca/civ", start_year=2003, end_year=2004)
+        Sitemap.objects.create(
+            court_param="ewca/civ",
+            year=2003,
+            month=None,
+            items=[{"slug": "ewca/civ/2003/existing", "lastmod": "2003-01-01"}],
+        )
+
+        class FailingResultsResponse(FakeSearchResponseBaseClass):
+            @property
+            def results(self):
+                raise TimeoutError("timed out")
+
+        mock_search.side_effect = [
+            FailingResultsResponse(),
+            _make_response(
+                [
+                    SearchResultFactory.build(
+                        slug="ewca/civ/2004/1",
+                        date=date(2004, 1, 5),
+                        transformation_date="2004-01-06T10:00:00",
+                    )
+                ]
+            ),
+        ]
+
+        with self.assertRaises(CommandError):
+            call_command("generate_sitemaps", stdout=StringIO(), stderr=StringIO())
+
+        existing = Sitemap.objects.get(court_param="ewca/civ", year=2003, month=None)
+        assert existing.items == [{"slug": "ewca/civ/2003/existing", "lastmod": "2003-01-01"}]
+        created = Sitemap.objects.get(court_param="ewca/civ", year=2004, month=None)
+        assert created.items == [{"slug": "ewca/civ/2004/1", "lastmod": "2004-01-06"}]

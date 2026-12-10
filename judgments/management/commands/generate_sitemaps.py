@@ -16,6 +16,7 @@ from judgments.utils import api_client
 from judgments.utils.timezones import as_utc_datetime
 
 DEFAULT_MONTHLY_THRESHOLD = 1000
+DEFAULT_PAGE_SIZE = 200
 
 
 def _serialize_result(result) -> dict[str, str]:
@@ -38,9 +39,19 @@ class Command(BaseCommand):
                 f"(default: {DEFAULT_MONTHLY_THRESHOLD})"
             ),
         )
+        parser.add_argument(
+            "--page-size",
+            type=int,
+            default=DEFAULT_PAGE_SIZE,
+            help=f"Number of search results to fetch per MarkLogic request (default: {DEFAULT_PAGE_SIZE})",
+        )
 
     def handle(self, *args, **options):
         monthly_threshold: int = options["monthly_threshold"]
+        page_size: int = options["page_size"]
+        if page_size < 1:
+            raise CommandError("--page-size must be at least 1")
+
         court_dates = list(CourtDates.objects.all())
 
         if not court_dates:
@@ -51,7 +62,7 @@ class Command(BaseCommand):
         for court in court_dates:
             for year in range(court.start_year, court.end_year + 1):
                 court_years += 1
-                ok = self._generate_court_year(court.param, year, monthly_threshold)
+                ok = self._generate_court_year(court.param, year, monthly_threshold, page_size)
                 if not ok:
                     had_errors = True
 
@@ -75,26 +86,39 @@ class Command(BaseCommand):
         ]
         Sitemap.objects.filter(id__in=stale_ids).delete()
 
-    def _generate_court_year(self, court_param: str, year: int, monthly_threshold: int) -> bool:
-        search_parameters = SearchParameters(
-            court=court_param,
-            date_from=datetime.date(year=year, month=1, day=1).strftime("%Y-%m-%d"),
-            date_to=datetime.date(year=year, month=12, day=31).strftime("%Y-%m-%d"),
-            order="-date",
-            page=1,
-            page_size=50000,
-        )
+    def _fetch_court_year_results(self, court_param: str, year: int, page_size: int) -> list:
+        results = []
+        page = 1
+        date_from = datetime.date(year=year, month=1, day=1).strftime("%Y-%m-%d")
+        date_to = datetime.date(year=year, month=12, day=31).strftime("%Y-%m-%d")
 
-        try:
+        while True:
+            search_parameters = SearchParameters(
+                court=court_param,
+                date_from=date_from,
+                date_to=date_to,
+                order="-date",
+                page=page,
+                page_size=page_size,
+            )
             search_response = search_judgments_and_parse_response(api_client, search_parameters)
+            page_results = search_response.results
+            results.extend(page_results)
+            if len(page_results) < page_size:
+                break
+            page += 1
+
+        return results
+
+    def _generate_court_year(self, court_param: str, year: int, monthly_threshold: int, page_size: int) -> bool:
+        try:
+            results = self._fetch_court_year_results(court_param, year, page_size)
         except MarklogicResourceNotFoundError:
             self.stderr.write(self.style.WARNING(f"No resource found for {court_param} {year}; skipping"))
             return False
         except Exception as exc:  # noqa: BLE001
             self.stderr.write(self.style.ERROR(f"Error fetching {court_param} {year}: {exc}"))
             return False
-
-        results = search_response.results
 
         with transaction.atomic():
             if not results:
