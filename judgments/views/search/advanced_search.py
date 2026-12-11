@@ -12,6 +12,7 @@ class AdvancedSearchView(TemplateViewWithContext):
     page_canonical_url_name = "advanced_search"
     page_title = "Advanced search"
     page_allow_index = True
+    use_build_etag = False
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

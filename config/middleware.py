@@ -24,8 +24,8 @@ class RobotsTagMiddleware:
         # the view (and later middleware) are called.
         response = self.get_response(request)
 
-        # If the response is a redirect, short-circuit adding the X-Robots-Tag
-        if isinstance(response, HttpResponseRedirectBase):
+        # If the response is a redirect or 304 Not Modified, short-circuit adding the X-Robots-Tag
+        if isinstance(response, HttpResponseRedirectBase) or response.status_code == 304:
             return response
 
         # If page_allow_index is True, short-circuit adding the X-Robots-Tag
