@@ -2,48 +2,58 @@ import { getQueryFromUrl } from "./document_search_links/utils";
 
 const DOCUMENT_BODY_SELECTOR = "[data-document-body]";
 const EXCLUDED_TAG_NAMES = new Set(["MARK", "SCRIPT", "STYLE"]);
+export const MAX_HIGHLIGHT_QUERY_LENGTH = 256;
 
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function highlightTextNode(node: Text, pattern: RegExp): void {
-  const parts = node.data.split(pattern);
-  if (parts.length === 1) return;
+function highlightTextNode(node: Text, query: string): void {
+  const text = node.data;
+  const searchableText = text.toLocaleLowerCase("en-GB");
+  const searchableQuery = query.toLocaleLowerCase("en-GB");
+  let cursor = 0;
+  const firstMatchIndex = searchableText.indexOf(searchableQuery);
+  if (firstMatchIndex === -1) return;
 
   const fragment = document.createDocumentFragment();
 
-  parts.forEach((part, index) => {
-    if (!part) return;
-
-    if (index % 2 === 0) {
-      fragment.appendChild(document.createTextNode(part));
-    } else {
-      const mark = document.createElement("mark");
-      mark.textContent = part;
-      fragment.appendChild(mark);
+  for (
+    let matchIndex = firstMatchIndex;
+    matchIndex !== -1;
+    matchIndex = searchableText.indexOf(searchableQuery, cursor)
+  ) {
+    if (matchIndex > cursor) {
+      fragment.appendChild(
+        document.createTextNode(text.slice(cursor, matchIndex)),
+      );
     }
-  });
+
+    const mark = document.createElement("mark");
+    mark.textContent = text.slice(matchIndex, matchIndex + query.length);
+    fragment.appendChild(mark);
+
+    cursor = matchIndex + query.length;
+  }
+
+  if (cursor < text.length) {
+    fragment.appendChild(document.createTextNode(text.slice(cursor)));
+  }
 
   node.replaceWith(fragment);
 }
 
-function highlightNode(node: Node, pattern: RegExp): void {
+function highlightNode(node: Node, query: string): void {
   if (node instanceof Text) {
-    highlightTextNode(node, pattern);
+    highlightTextNode(node, query);
     return;
   }
 
   if (node instanceof Element && EXCLUDED_TAG_NAMES.has(node.tagName)) return;
 
-  Array.from(node.childNodes).forEach((child) => highlightNode(child, pattern));
+  Array.from(node.childNodes).forEach((child) => highlightNode(child, query));
 }
 
 export function highlightText(root: Node, query: string): void {
-  if (!query) return;
+  if (!query || query.length > MAX_HIGHLIGHT_QUERY_LENGTH) return;
 
-  const pattern = new RegExp(`(${escapeRegExp(query)})`, "gi");
-  highlightNode(root, pattern);
+  highlightNode(root, query);
 }
 
 export function setupHighlightText(root: ParentNode = document): void {

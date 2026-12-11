@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 
 import { getMarksInDocumentBody } from "./document_search_links/utils";
-import { highlightText, setupHighlightText } from "./highlight_text";
+import {
+  highlightText,
+  MAX_HIGHLIGHT_QUERY_LENGTH,
+  setupHighlightText,
+} from "./highlight_text";
 
 function setQuery(query: string): void {
   const params = new URLSearchParams({ query });
@@ -150,5 +154,37 @@ describe("highlightText", () => {
     highlightText(element, "");
 
     expect(element.firstChild).toBe(originalTextNode);
+  });
+
+  it("highlights a query at the maximum supported length", () => {
+    const query = "a".repeat(MAX_HIGHLIGHT_QUERY_LENGTH);
+    const element = document.createElement("p");
+    element.textContent = `Before ${query} after`;
+
+    highlightText(element, query);
+
+    expect(element.querySelector("mark")!.textContent).toBe(query);
+  });
+
+  it("does nothing when the query exceeds the maximum supported length", () => {
+    const query = "a".repeat(MAX_HIGHLIGHT_QUERY_LENGTH + 1);
+    const element = document.createElement("p");
+    element.textContent = query;
+    const originalTextNode = element.firstChild;
+
+    highlightText(element, query);
+
+    expect(element.firstChild).toBe(originalTextNode);
+    expect(element.querySelector("mark")).toBeNull();
+  });
+
+  it("handles repeated input with predictable non-overlapping matches", () => {
+    const query = "a".repeat(MAX_HIGHLIGHT_QUERY_LENGTH);
+    const element = document.createElement("p");
+    element.textContent = "a".repeat(MAX_HIGHLIGHT_QUERY_LENGTH * 16);
+
+    highlightText(element, query);
+
+    expect(element.querySelectorAll("mark")).toHaveLength(16);
   });
 });
