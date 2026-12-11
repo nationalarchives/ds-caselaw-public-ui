@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from django.urls import reverse
 
-from .template_view_with_context import TemplateViewWithContext
+from .static_page_view import StaticPageView
 
 
 @dataclass(frozen=True)
@@ -140,7 +140,7 @@ TERMS: list[Term] = [
 ]
 
 
-class GlossaryView(TemplateViewWithContext):
+class GlossaryView(StaticPageView):
     template_engine = "jinja"
     template_name = "pages/glossary.jinja"
     page_title = "Find Case Law Glossary"

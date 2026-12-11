@@ -1,7 +1,7 @@
-from config.views.template_view_with_context import TemplateViewWithContext
+from config.views.static_page_view import StaticPageView
 
 
-class PrivacyNoticeView(TemplateViewWithContext):
+class PrivacyNoticeView(StaticPageView):
     template_engine = "jinja"
     template_name = "pages/privacy_notice.jinja"
     page_title = "Privacy Notice"

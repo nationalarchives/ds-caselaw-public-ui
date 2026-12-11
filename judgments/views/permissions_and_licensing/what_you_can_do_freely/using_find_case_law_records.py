@@ -1,9 +1,9 @@
 from django.urls import reverse
 
-from config.views.template_view_with_context import TemplateViewWithContext
+from config.views.static_page_view import StaticPageView
 
 
-class UsingFindCaseLawRecordsView(TemplateViewWithContext):
+class UsingFindCaseLawRecordsView(StaticPageView):
     template_engine = "jinja"
     template_name = "pages/permissions_and_licensing/what_you_can_do_freely/using_find_case_law_records.jinja"
     page_title = "Using Find Case Law records"

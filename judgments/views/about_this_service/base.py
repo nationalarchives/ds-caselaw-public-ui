@@ -1,7 +1,7 @@
-from config.views.template_view_with_context import TemplateViewWithContext
+from config.views.static_page_view import StaticPageView
 
 
-class AboutThisServiceView(TemplateViewWithContext):
+class AboutThisServiceView(StaticPageView):
     template_engine = "jinja"
     template_name = "pages/about_this_service.jinja"
     page_title = "About this service"

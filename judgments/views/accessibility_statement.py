@@ -1,7 +1,7 @@
-from config.views.template_view_with_context import TemplateViewWithContext
+from config.views.static_page_view import StaticPageView
 
 
-class AccessibilityStatementView(TemplateViewWithContext):
+class AccessibilityStatementView(StaticPageView):
     template_engine = "jinja"
     template_name = "pages/accessibility_statement.jinja"
     page_title = "Accessibility statement for Find Case Law"
