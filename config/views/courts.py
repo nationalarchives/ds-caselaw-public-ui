@@ -33,6 +33,7 @@ class CourtsTribunalsListView(TemplateViewWithContext):
     template_name = "pages/courts_and_tribunals.jinja"
     page_title = "Types of courts in England and Wales"
     page_allow_index = True
+    use_build_etag = False
 
     def decorate_court_group(self, group):
         """
@@ -87,6 +88,7 @@ class CourtOrTribunalView(TemplateViewWithContext):
     template_engine = "jinja"
     template_name = "pages/court_or_tribunal.jinja"
     page_allow_index = True
+    use_build_etag = False
 
     @cached_property
     def court(self):

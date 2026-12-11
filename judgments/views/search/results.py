@@ -46,6 +46,7 @@ class SearchResultsView(TemplateViewWithContext):
 
     template_engine = "jinja"
     template_name = "judgment/results.jinja"
+    use_build_etag = False
 
     def get(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
         form: AdvancedSearchForm = AdvancedSearchForm(request.GET)
