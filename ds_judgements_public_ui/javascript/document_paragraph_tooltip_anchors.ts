@@ -138,14 +138,14 @@ export function debounceResetDocumentParagraphTooltipAnchors(): () => void {
 const resetDocumentParagraphTooltipAnchors =
   debounceResetDocumentParagraphTooltipAnchors();
 
+window.addEventListener("resize", resetDocumentParagraphTooltipAnchors);
+
 export function setupDocumentParagraphTooltipAnchors(
   root: ParentNode = document,
 ): void {
   root
     .querySelectorAll<HTMLElement>(SECTION_SELECTOR)
     .forEach(addDocumentParagraphAnchorLinkToSection);
-
-  window.addEventListener("resize", resetDocumentParagraphTooltipAnchors);
 }
 
 document.addEventListener("DOMContentLoaded", () => {

@@ -100,7 +100,7 @@ describe("createAnchorElement", () => {
 
     expect(element.tagName).toBe("A");
     expect(element.href).toContain("#test-id");
-    expect(element.classList).toContain("judgment-body__anchor-link");
+    expect(element.classList.contains("judgment-body__anchor-link")).toBe(true);
     expect(element.textContent).toBe("Paragraph Test content");
   });
 });
@@ -123,23 +123,25 @@ describe("createCopyElement", () => {
     const element = createCopyElement("Test text");
 
     expect(element.tagName).toBe("SPAN");
-    expect(element.classList).toContain("judgment-body__copy-link-tooltip");
+    expect(element.classList.contains("judgment-body__copy-link-tooltip")).toBe(
+      true,
+    );
     expect(element.textContent).toBe("Copy link to this paragraph");
 
     element.click();
 
     expect(writeTextMock).toHaveBeenCalledWith("Test text");
     expect(element.textContent).toBe("Copied!");
-    expect(element.classList).toContain(
-      "judgment-body__copy-link-tooltip--show",
-    );
+    expect(
+      element.classList.contains("judgment-body__copy-link-tooltip--show"),
+    ).toBe(true);
 
     jest.advanceTimersByTime(3000);
 
     expect(element.textContent).toBe("Copy link to this paragraph");
-    expect(element.classList).not.toContain(
-      "judgment-body__copy-link-tooltip--show",
-    );
+    expect(
+      element.classList.contains("judgment-body__copy-link-tooltip--show"),
+    ).toBe(false);
   });
 });
 
@@ -169,9 +171,9 @@ describe("createCopyableAnchorElement", () => {
     jest.advanceTimersByTime(3000);
 
     expect(tooltip.textContent).toBe("Copy link to paragraph");
-    expect(tooltip.classList).not.toContain(
-      "judgment-body__copy-link-tooltip--show",
-    );
+    expect(
+      tooltip.classList.contains("judgment-body__copy-link-tooltip--show"),
+    ).toBe(false);
   });
 });
 
