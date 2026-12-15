@@ -28,9 +28,9 @@
 }
 
 .tna-button--plain {
-  all: unset;
-
   @include link;
+
+  all: unset;
 
   &:hover {
     cursor: pointer;

@@ -1,5 +1,7 @@
 .homepage-cards {
   &__outer-container {
+    @include container;
+
     padding-top: $space-8;
     padding-bottom: 0;
 
@@ -15,8 +17,6 @@
         text-wrap: wrap;
       }
     }
-
-    @include container;
 
     @media (max-width: $grid-breakpoint-medium) {
       padding: 0;

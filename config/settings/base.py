@@ -302,6 +302,8 @@ LOGGING = {
 # ------------------------------------------------------------------------------
 APPEND_SLASH = False
 WHITENOISE_MAX_AGE = 3600  # set Cache-Control header on static-served images
+_BUILD_TIMESTAMP_FILE = ROOT_DIR / "BUILD_TIMESTAMP"
+BUILD_TIMESTAMP = _BUILD_TIMESTAMP_FILE.read_text().strip() if _BUILD_TIMESTAMP_FILE.is_file() else "unknown"
 
 MARKLOGIC_HOST = env("MARKLOGIC_HOST", default=None)
 MARKLOGIC_USER = env("MARKLOGIC_USER", default=None)

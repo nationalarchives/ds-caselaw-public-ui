@@ -294,11 +294,11 @@
   }
 
   &__search-term-label.desktop {
+    @include sr-only;
+
     @media (max-width: $grid-breakpoint-medium) {
       display: none;
     }
-
-    @include sr-only;
   }
 
   &__search-term-label.mobile {
@@ -312,6 +312,8 @@
   }
 
   &__search-term-input {
+    @include text_field;
+
     width: 80%;
     min-height: $space-8;
     font-size: $typography-lg-text-size;
@@ -343,8 +345,6 @@
     @media (min-width: $grid-breakpoint-extra-large) {
       width: 35rem;
     }
-
-    @include text_field;
   }
 
   input[type="checkbox"] {

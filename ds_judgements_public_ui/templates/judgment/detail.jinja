@@ -6,7 +6,8 @@
 {% from "components/button.jinja" import button, button_label %}
 {% from "components/heading.jinja" import heading %}
 {% block javascript %}
-  {{ vite_asset("javascript/document_navigation.js") }}
+  {{ vite_asset("javascript/document_navigation.ts") }}
+  {{ vite_asset("javascript/highlight_text.ts") }}
   {{ vite_asset("javascript/document_search_links.ts") }}
   {{ vite_asset("javascript/document_paragraph_tooltip_anchors.ts") }}
 {% endblock javascript %}
@@ -76,10 +77,10 @@
           {% call button(href=formatted_document_uri(document.slug, 'pdf'),
             attrs={
               "aria-label":
-              "Download " ~
-              (document | get_title_to_display_in_html) ~
-              " as a PDF" ~
-              (pdf_size and " (" ~ pdf_size ~ ")" or ""),
+              "Download PDF" ~
+              (pdf_size and " (" ~ pdf_size ~ ")" or "") ~
+              " of " ~
+              (document | get_title_to_display_in_html),
               "download": ""
             }
           ) %}
@@ -96,7 +97,7 @@
         {% endcall %}
         {% if document_html %}
           {% call card(variant="light") %}
-            {% call button(href=formatted_document_uri(document.slug, 'xml'), attrs={"aria-label": "Download " ~ (document|get_title_to_display_in_html) ~ " as XML"}) %}
+            {% call button(href=formatted_document_uri(document.slug, 'xml'), attrs={"aria-label": "Download XML of " ~ (document|get_title_to_display_in_html)}) %}
               Download XML
             {% endcall %}
             <p>

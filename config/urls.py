@@ -172,6 +172,11 @@ root_content_urls = [
         name="sitemap_courts",
     ),
     path(
+        "sitemap-court-<path:code>-<int:year>-<int:month>.xml",
+        SitemapCourtView.as_view(),
+        name="sitemap_court_month",
+    ),
+    path(
         "sitemap-court-<path:code>-<int:year>.xml",
         SitemapCourtView.as_view(),
         name="sitemap_court",

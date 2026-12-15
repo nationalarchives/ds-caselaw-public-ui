@@ -94,6 +94,8 @@
 }
 
 .button-link {
+  @include link;
+
   cursor: pointer;
 
   padding: 0 !important;
@@ -103,8 +105,6 @@
   text-decoration: underline;
 
   background: none !important;
-
-  @include link;
 }
 
 // TODO: remove the deprecated classes after migrating to jinja components
@@ -165,6 +165,8 @@
   }
 
   &--link {
+    @include link;
+
     cursor: pointer;
 
     padding: 0 !important;
@@ -178,8 +180,6 @@
     &:hover {
       outline: none;
     }
-
-    @include link;
   }
 
   &--contrast {

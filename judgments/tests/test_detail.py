@@ -162,7 +162,7 @@ class TestDocumentDownloadOptions(MockAPI):
         response = client.get(f"/{uri}")
 
         pdf_download_button = f"""
-            <a href="/{document.identifiers.preferred().url_slug}/data.pdf" class="button" aria-label="Download {document_title} as a PDF ({filesizeformat(112)})" download="">
+            <a href="/{document.identifiers.preferred().url_slug}/data.pdf" class="button" aria-label="Download PDF ({filesizeformat(112)}) of {document_title}" download="">
                 Download PDF <span class="button__label">({filesizeformat(112)})</span>
             </a>
         """
@@ -170,7 +170,7 @@ class TestDocumentDownloadOptions(MockAPI):
             <p>The original format of the {document_noun} as handed down by the court, for printing and downloading.</p>
         """
         xml_download_button = f"""
-            <a href="/{document.identifiers.preferred().url_slug}/data.xml" class="button" aria-label="Download {document_title} as XML">
+            <a href="/{document.identifiers.preferred().url_slug}/data.xml" class="button" aria-label="Download XML of {document_title}">
                 Download XML
             </a>
         """

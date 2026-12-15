@@ -8,7 +8,7 @@ from fixtures import TestCaseWithMockAPI
 from judgments import converters, utils
 from judgments.models.court_dates import CourtDates
 from judgments.tests.fixture_data import FakeSearchResponse
-from judgments.utils import clamp, paginator, search_context_from_url
+from judgments.utils import clamp, paginator
 from judgments.views.detail import PdfDetailView
 
 
@@ -273,28 +273,6 @@ class TestRobotsDirectives(TestCaseWithMockAPI):
         response = self.client.get("/what-to-expect")
         assert response.status_code == 302
         assert response.headers.get("X-Robots-Tag") is None
-
-
-class TestBackLink(TestCase):
-    def test_referrer_is_search_page_without_query(self):
-        assert search_context_from_url("https://example.com/search") == {
-            "search_url": "https://example.com/search",
-            "query": None,
-        }
-
-    def test_referrer_is_search_page_with_query(self):
-        # When there is a referrer, and it is a results page,
-        # the back link is displayed:
-        assert search_context_from_url("https://example.com/search?query=test+query") == {
-            "search_url": "https://example.com/search?query=test+query",
-            "query": "test query",
-        }
-
-    def test_referrer_not_results_or_advanced_search_page(self):
-        self.assertIs(search_context_from_url("https://example.com/any/other/path"), None)
-
-    def test_no_referrer(self):
-        self.assertIs(search_context_from_url(None), None)
 
 
 class TestPressSummaryRedirect(TestCase):

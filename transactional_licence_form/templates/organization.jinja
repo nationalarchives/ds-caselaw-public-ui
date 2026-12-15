@@ -1,5 +1,14 @@
 {% extends "layouts/form_step.jinja" %}
 {% from "components/alert.jinja" import alert %}
+{% block extra_head_tags %}
+  {{ super() }}
+  <link href="{{ static('css/includes/govuk-country-and-territory-autocomplete/location-autocomplete.min.css') }}"
+        rel="stylesheet" />
+{% endblock extra_head_tags %}
+{% block javascript %}
+  {{ super() }}
+  {{ vite_asset("javascript/location_picker.ts") }}
+{% endblock javascript %}
 {% block pre_form %}
   {% call alert() %}
     <p>Your answers to these questions may be published in the future.</p>

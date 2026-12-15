@@ -15,7 +15,6 @@ from judgments.utils import (
     get_published_document_by_uri,
     linked_doc_title,
     preprocess_query,
-    search_context_from_url,
 )
 from judgments.utils.gtm_datalayer import (
     GtmPageType,
@@ -89,7 +88,6 @@ def build_context(request, document_uri):
     context["breadcrumbs_variant"] = "accent"
     context["feedback_survey_type"] = "judgment"  # TODO: update the survey to allow for generalisation to `document`
     # https://trello.com/c/l0iBFM1e/1151-update-survey-to-account-for-judgment-the-fact-that-we-have-press-summaries-as-well-as-judgments-now
-    context["search_context"] = search_context_from_url(request.META.get("HTTP_REFERER"))
     context["document"] = document
     context["page_canonical_url"] = document.public_uri
     context["feedback_survey_document_uri"] = document.slug  # TODO: Remove this from context
