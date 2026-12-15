@@ -9,6 +9,8 @@ import { getCookie } from "./stateful_details";
  * - "Higher courts": submit scope=higher_courts.
  * - While the module is loading: do not overwrite an explicit choice (including a label
  *   click on the already-checked all-courts option) when applying the saved cookie.
+ *   An inline listener in home.jinja sets HOMEPAGE_SCOPE_CHOSEN_DATASET before this
+ *   bundle runs; this module sets the same flag once its listeners are attached.
  * - Malformed preference cookies: fall back to all courts and keep listeners attached.
  *
  * Without JavaScript, the normal scope radio group still submits scope=all_courts for
@@ -17,6 +19,7 @@ import { getCookie } from "./stateful_details";
 
 export const SEARCH_SCOPE_PREFERENCE_COOKIE = "search_scope_preference";
 export const SEARCH_SCOPE_PREFERENCE_COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
+export const HOMEPAGE_SCOPE_CHOSEN_DATASET = "homepageScopeChosen";
 const FORM_SELECTOR = "#analytics-search-form";
 const SCOPE_RADIO_SELECTOR = 'input[name="scope"]';
 
@@ -25,6 +28,14 @@ const watchedForms = new WeakSet<HTMLFormElement>();
 
 export function resetSearchScopePreferenceEarlyInteractionForTests(): void {
   scopeChosenByUserBeforeInit = false;
+  delete document.documentElement.dataset[HOMEPAGE_SCOPE_CHOSEN_DATASET];
+}
+
+function userChoseScopeBeforeInit(): boolean {
+  return (
+    scopeChosenByUserBeforeInit ||
+    document.documentElement.dataset[HOMEPAGE_SCOPE_CHOSEN_DATASET] === "true"
+  );
 }
 
 function isScopeControl(target: EventTarget | null): boolean {
@@ -47,6 +58,7 @@ export function watchScopeInteractionBeforeInit(form: HTMLFormElement): void {
   const markChosen = (event: Event) => {
     if (isScopeControl(event.target)) {
       scopeChosenByUserBeforeInit = true;
+      document.documentElement.dataset[HOMEPAGE_SCOPE_CHOSEN_DATASET] = "true";
     }
   };
 
@@ -92,7 +104,7 @@ function applyScopeSelection(
 }
 
 function shouldRestoreScopeFromCookie(radios: HTMLInputElement[]): boolean {
-  if (scopeChosenByUserBeforeInit) return false;
+  if (userChoseScopeBeforeInit()) return false;
   return !radios.some((radio) => radio.checked !== radio.defaultChecked);
 }
 

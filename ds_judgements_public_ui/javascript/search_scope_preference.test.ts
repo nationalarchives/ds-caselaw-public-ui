@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import {
+  HOMEPAGE_SCOPE_CHOSEN_DATASET,
   SEARCH_SCOPE_PREFERENCE_COOKIE,
   initSearchScopePreference,
   resetSearchScopePreferenceEarlyInteractionForTests,
@@ -201,6 +202,21 @@ describe("initSearchScopePreference", () => {
     );
 
     expect(higher.checked).toBe(true);
+  });
+
+  it("preserves all_courts when inline early tracking ran before the module loads", () => {
+    const form = renderForm();
+    document.documentElement.dataset[HOMEPAGE_SCOPE_CHOSEN_DATASET] = "true";
+
+    initSearchScopePreference(
+      form,
+      `${SEARCH_SCOPE_PREFERENCE_COOKIE}=higher_courts`,
+    );
+
+    const all = form.querySelector<HTMLInputElement>(
+      'input[value="all_courts"]',
+    )!;
+    expect(all.checked).toBe(true);
   });
 
   it("preserves all_courts when the user clicks its label before initialization", () => {
