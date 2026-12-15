@@ -80,6 +80,7 @@ export default defineConfig(({ command }) => ({
         "javascript/manage_filters.js",
         "javascript/transactional_licence_form.js",
         "javascript/stateful_details.ts",
+        "javascript/search_scope_preference.ts",
         "sass/main.scss",
         "sass/document_pdf.scss",
       ],

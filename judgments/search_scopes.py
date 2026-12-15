@@ -7,10 +7,6 @@ SEARCH_SCOPE_LABELS = {
     "all_courts": "All courts and tribunals",
 }
 
-SEARCH_SCOPE_PREFERENCE_COOKIE = "search_scope_preference"
-SEARCH_SCOPE_PREFERENCE_COOKIE_MAX_AGE = 365 * 24 * 60 * 60
-HOMEPAGE_SCOPES = ("all_courts", "higher_courts")
-
 
 def get_higher_court_params() -> list[str]:
     return [str(court.canonical_param) for court in get_higher_courts()]

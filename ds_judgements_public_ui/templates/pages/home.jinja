@@ -14,12 +14,11 @@
 {% from "components/tooltip.jinja" import tooltip %}
 {% block content %}
   {% call hero(variant="light") %}
-    {% call search_form(label="Search by keyword or neutral citation", id="analytics-search-form", method="post") %}
-      {{ csrf_input }}
+    {% call search_form(label="Search by keyword or neutral citation", id="analytics-search-form") %}
       {% call search_form_container() %}
         {{ heading(tag="h2", content="Search case law") }}
-        <fieldset>
-          <legend>Choose which judgments and decisions to include in your search:</legend>
+        <fieldset class="govuk-fieldset">
+          <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">Choose which judgments and decisions to include in your search:</legend>
           {{ radios({
             "idPrefix": "scope",
             "name": "scope",
@@ -29,8 +28,8 @@
             "classes": "govuk-radios--horizontal",
             "items": [
               {
-                "checked": search_scope_preference == "all_courts",
-                "value": "",
+                "checked": true,
+                "value": "all_courts",
                 "label": {"classes": trackable_class_name("home-scope-all-courts")},
                 "text": "All courts and tribunals",
                 "hint": {
@@ -38,7 +37,7 @@
                 }
               },
               {
-                "checked": search_scope_preference == "higher_courts",
+                "checked": false,
                 "value": "higher_courts",
                 "label": {"classes": trackable_class_name("home-scope-higher-courts")},
                 "text": "Higher courts and tribunals",
@@ -50,13 +49,13 @@
           }) }}
         </fieldset>
         <p>Use any search term including neutral citation, names and keywords</p>
-        {{ search_input(label="Search by keyword or neutral citation", button_action=url("home") , button_label="Search") }}
+        {{ search_input(label="Search by keyword or neutral citation", button_action=url("search") , button_label="Search") }}
         {% call search_input_footer() %}
           <div class="search-input__footer-info">
             {{ heading(tag="h4", content="Looking for a more specific search?") }}
             <p>Use "Advanced search" to search by date, party name, judge or courts/tribunals.</p>
           </div>
-          {{ button(variant="link", content="Advanced search", element_type="button", attrs={"type": "submit", "formaction": url("home"), "value": "advanced_search", "name": "action"}) }}
+          {{ button(variant="link", content="Advanced search", element_type="button", attrs={"type": "submit", "formaction": url("advanced_search")}) }}
         {% endcall %}
       {% endcall %}
     {% endcall %}
@@ -154,4 +153,5 @@
 {% endblock content %}
 {% block javascript %}
   {{ vite_asset("javascript/stateful_details.ts") }}
+  {{ vite_asset("javascript/search_scope_preference.ts") }}
 {% endblock javascript %}
