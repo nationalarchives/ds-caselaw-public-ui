@@ -72,7 +72,7 @@ export default defineConfig(({ command }) => ({
         "javascript/app.js",
         "javascript/document_navigation.ts",
         "javascript/document_search_links.ts",
-        "javascript/document_paragraph_tooltip_anchors.js",
+        "javascript/document_paragraph_tooltip_anchors.ts",
         "javascript/feedback_link.ts",
         "javascript/gtm_script.js",
         "javascript/location_picker.ts",
