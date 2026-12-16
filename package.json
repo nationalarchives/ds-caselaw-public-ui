@@ -7,7 +7,7 @@
     "doc": "docs"
   },
   "scripts": {
-    "build": "vite build --configLoader native",
+    "build": "vite build --configLoader native && vite build --configLoader native --config vite.inline.config.mjs",
     "watch": "vite build --watch",
     "dev": "vite",
     "lint:scss": "npx stylelint '**/*.scss'",

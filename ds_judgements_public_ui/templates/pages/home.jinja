@@ -48,26 +48,8 @@
             ]
           }) }}
         </fieldset>
-        <script>
-          (function () {
-            var form = document.getElementById("analytics-search-form");
-            if (!form) return;
-            form.addEventListener(
-              "pointerdown",
-              function (event) {
-                var target = event.target;
-                if (!(target instanceof Element)) return;
-                if (
-                  target.closest('input[name="scope"]') ||
-                  target.closest('label[for^="scope-"]')
-                ) {
-                  document.documentElement.dataset.homepageScopeChosen = "true";
-                }
-              },
-              true,
-            );
-          })();
-        </script>
+        {# Applies the saved scope before the page is painted; must follow the radios. #}
+        {{ inline_script("javascript/search_scope_restore.inline.ts") }}
         <p>Use any search term including neutral citation, names and keywords</p>
         {{ search_input(label="Search by keyword or neutral citation", button_action=url("search") , button_label="Search") }}
         {% call search_input_footer() %}

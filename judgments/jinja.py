@@ -17,6 +17,7 @@ from jinja2 import (
     select_autoescape,
 )
 
+from judgments.inline_scripts import inline_script
 from judgments.jinja_helpers import jinja_url, with_context
 from judgments.templatetags import (
     component_utils,
@@ -76,6 +77,7 @@ def get_globals():
         "vite_asset": vite_asset,
         "vite_asset_url": vite_asset_url,
         "vite_hmr_client": vite_hmr_client,
+        "inline_script": inline_script,
         "trackable_link": with_context(link_tags.trackable_link),
         "trackable_class_name": link_tags.trackable_class_name,
         "formatdate": date_utils.formatdate,
