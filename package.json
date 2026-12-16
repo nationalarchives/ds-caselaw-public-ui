@@ -46,9 +46,6 @@
     "typescript": "7.0.2",
     "vite": "8.4.2"
   },
-  "browserslist": [
-    "IE 11"
-  ],
   "dependencies": {
     "@nationalarchives/cookies": "0.3.0",
     "@nationalarchives/ds-caselaw-frontend": "github:nationalarchives/ds-caselaw-frontend#v2.0.17",
