@@ -78,7 +78,7 @@ export default defineConfig(({ command }) => ({
         "javascript/location_picker.ts",
         "javascript/highlight_text.ts",
         "javascript/manage_filters.js",
-        "javascript/transactional_licence_form.js",
+        "javascript/transactional_licence_form.ts",
         "javascript/stateful_details.ts",
         "javascript/search_scope_preference.ts",
         "sass/main.scss",
