@@ -1,9 +1,9 @@
 from django.urls import reverse
 
-from config.views.template_view_with_context import TemplateViewWithContext
+from config.views.static_page_view import StaticPageView
 
 
-class PublicSectorReuseView(TemplateViewWithContext):
+class PublicSectorReuseView(StaticPageView):
     template_engine = "jinja"
     template_name = "pages/permissions_and_licensing/when_you_need_permission/public_sector_reuse.jinja"
     page_title = "Public sector re-use"

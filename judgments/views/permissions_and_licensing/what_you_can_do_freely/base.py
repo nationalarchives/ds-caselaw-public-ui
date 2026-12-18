@@ -1,9 +1,9 @@
 from django.urls import reverse
 
-from config.views.template_view_with_context import TemplateViewWithContext
+from config.views.static_page_view import StaticPageView
 
 
-class WhatYouCanDoFreelyView(TemplateViewWithContext):
+class WhatYouCanDoFreelyView(StaticPageView):
     template_engine = "jinja"
     template_name = "pages/permissions_and_licensing/what_you_can_do_freely.jinja"
     page_title = "What you can do freely"

@@ -1,7 +1,7 @@
-from config.views.template_view_with_context import TemplateViewWithContext
+from config.views.static_page_view import StaticPageView
 
 
-class SearchAndBrowseView(TemplateViewWithContext):
+class SearchAndBrowseView(StaticPageView):
     template_engine = "jinja"
     template_name = "pages/search_and_browse.jinja"
     page_title = "Search and browse"
