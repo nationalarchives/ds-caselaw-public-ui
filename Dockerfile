@@ -112,7 +112,7 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
 COPY package-lock.json package.json ./
 RUN npm ci --engine-strict=true
 
-COPY vite.config.mjs ./
+COPY vite.config.mjs vite.inline.config.mjs ./
 COPY ./ds_judgements_public_ui ./ds_judgements_public_ui
 RUN npm run build
 

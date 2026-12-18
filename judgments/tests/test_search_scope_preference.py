@@ -22,6 +22,20 @@ class TestSearchScopePreference(TestCase):
         assert document.xpath('//input[@name="csrfmiddlewaretoken"]') == []
         assert document.xpath('//input[@name="scope"][@value="all_courts"][@checked]')
 
+    @patch("judgments.views.index.cached_recent_judgments")
+    def test_homepage_restores_saved_scope_straight_after_the_scope_radios(self, mock_recent):
+        mock_recent.return_value = FakeSearchResponse()
+
+        response = self.client.get(reverse("home"))
+        document = html.fromstring(response.content)
+
+        # Tests run in Vite dev mode, so the inline entry is loaded as a module here.
+        tracker = document.xpath(
+            '//form[@id="analytics-search-form"]//script[contains(@src, "search_scope_restore.inline.ts")]'
+        )
+        assert len(tracker) == 1
+        assert tracker[0].xpath('preceding::input[@name="scope"]')
+
     @patch("judgments.views.search.results.search_judgments_and_parse_response")
     def test_search_accepts_both_default_homepage_scope_submissions(self, mock_search):
         mock_search.return_value = FakeSearchResponse()
