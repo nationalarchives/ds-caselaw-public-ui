@@ -366,7 +366,7 @@ UI applications are not shared.
 
 ### Working with JavaScript
 
-JavaScript source lives in `ds_judgements_public_ui/javascript/`, alongside `sass/` and `static/`, with colocated `*.test.js` tests.
+TypeScript source lives in `ds_judgements_public_ui/javascript/`, alongside `sass/` and `static/`, with colocated `*.test.ts` tests.
 
 Built assets remain in `static/`. Run `npm test` for the JavaScript unit tests.
 

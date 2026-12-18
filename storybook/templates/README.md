@@ -1,7 +1,7 @@
 #### Component Starter Template
 
 - A generic \_examples.jinja wrapper
-- A generic .stories.js
+- A generic `.stories.ts`
 - A generic .mdx
 - The component macro itself cannot be generic, but everything around it can be.
 - This folder is documentation + starter code templates only
@@ -11,7 +11,7 @@
 What to do:
 
 - Rename `component`, `component()` for example banner
-- Important- the title in the stories.js file must be exact same as the .mdx file. For example in a banner.stories.js `title: "Components/Banner Examples"` must be the same name as the banner .mdx file title `<Meta title="Components/Banner Examples/Jinja Macros"` />`
+- Important- the title in the stories.ts file must be exact same as the .mdx file. For example in a `banner.stories.ts`, `title: "Components/Banner Examples"` must be the same name as the banner .mdx file title `<Meta title="Components/Banner Examples/Jinja Macros"` />`
 - Replace markup + any div classes you already use in code base
 - Rename `<component>.jinja` file
 
@@ -28,22 +28,22 @@ What to do:
 
 Once this is done move `<component>_examples`file to this location: `ds-caselaw-public-ui/ds_judgements_public_ui/templates/components/examples/<component>_examples.jinja`
 
-**3. `component.stories.js` (Storybook template)**
+**3. `component.stories.ts` (Storybook template)**
 
 What to do:
 
 - Replace `<Component Name>` with the exact name of file you named in _step 1_ and moved to this location: `ds-caselaw-public-ui/ds_judgements_public_ui/templates/components/`
 - Replace `<component>` with the exact name of file you named in _step 2_ and moved to this location `ds-caselaw-public-ui/ds_judgements_public_ui/templates/components/examples/<component>_examples.jinja`
-- Rename `<component>_stories.js`file to match `<component>` from renamed file
+- Rename `<component>_stories.ts` file to match `<component>` from the renamed file
 
 ** `component.mdx` (Storybook mdx template)**
 
 What to do:
 
-- Update `<ExportedConstName>` to the const you exported in your .stories.js file in _step 3_ which is `Default` based on `export const Default = {...}`
+- Update `<ExportedConstName>` to the const you exported in your `.stories.ts` file in _step 3_, which is `Default` based on `export const Default = {...}`
 - Update `<DisplayNameInStorybook>` it is the label shown in Storybook’s UI best to match `<ExportedConstName>`
-- Update `<component>_stories.js`file to match that file name
+- Update `<component>_stories.ts` to match that file name
 - Replace `<Component Name>` with the exact name of file you named in _step 1_ and moved to this location: `ds-caselaw-public-ui/ds_judgements_public_ui/templates/components/`
-- Rename file `<component>.mdx`file to `Macro<Component>.mdx` so the `<Component>` matches same names created in step 1, 2 and 3 so files have same name for example `banner.jinja`, `banner_examples.jinja`, `banner.stories.js`, `MacroBanner.mdx`
+- Rename `<component>.mdx` to `Macro<Component>.mdx` so `<Component>` matches the names created in steps 1, 2 and 3, for example `banner.jinja`, `banner_examples.jinja`, `banner.stories.ts`, `MacroBanner.mdx`
 
 Once this is done move `<component>.mdx`file to this location: `ds-caselaw-public-ui/storybook/stories/Macro<Component>.mdx`
