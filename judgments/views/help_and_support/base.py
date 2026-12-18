@@ -1,7 +1,7 @@
-from config.views.template_view_with_context import TemplateViewWithContext
+from config.views.static_page_view import StaticPageView
 
 
-class HelpAndSupportView(TemplateViewWithContext):
+class HelpAndSupportView(StaticPageView):
     template_engine = "jinja"
     template_name = "pages/help_and_support.jinja"
     page_title = "Help and Support"

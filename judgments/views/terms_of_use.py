@@ -1,7 +1,7 @@
-from config.views.template_view_with_context import TemplateViewWithContext
+from config.views.static_page_view import StaticPageView
 
 
-class TermsOfUseView(TemplateViewWithContext):
+class TermsOfUseView(StaticPageView):
     template_engine = "jinja"
     template_name = "pages/terms_of_use.jinja"
     page_title = "Terms of use"

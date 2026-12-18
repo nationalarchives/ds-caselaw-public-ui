@@ -1,9 +1,9 @@
 from django.urls import reverse
 
-from config.views.template_view_with_context import TemplateViewWithContext
+from config.views.static_page_view import StaticPageView
 
 
-class FeedbackView(TemplateViewWithContext):
+class FeedbackView(StaticPageView):
     template_engine = "jinja"
     template_name = "pages/help_and_support/feedback.jinja"
     page_title = "Feedback"

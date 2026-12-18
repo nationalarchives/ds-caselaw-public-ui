@@ -1,7 +1,7 @@
-from config.views.template_view_with_context import TemplateViewWithContext
+from config.views.static_page_view import StaticPageView
 
 
-class PermissionsAndLicensingView(TemplateViewWithContext):
+class PermissionsAndLicensingView(StaticPageView):
     template_engine = "jinja"
     template_name = "pages/permissions_and_licensing.jinja"
     page_title = "Permissions and licensing"
