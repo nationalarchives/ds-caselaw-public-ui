@@ -8,7 +8,7 @@ const COOKIE_BANNER_SELECTOR = '[data-module="tna-cookie-banner"]';
 
 export function setupCookies(): void {
   removeDuplicateConsentCookies();
-  loadGtmWhenUsageAccepted(new Cookies(), () => import("./gtm_script.js"));
+  loadGtmWhenUsageAccepted(new Cookies(), () => import("./gtm_script"));
 
   const banner = document.querySelector(COOKIE_BANNER_SELECTOR);
   if (banner) new CookieBanner(banner);

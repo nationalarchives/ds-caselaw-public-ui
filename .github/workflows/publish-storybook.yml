@@ -12,8 +12,8 @@ on:
       - "ds_judgements_public_ui/sass/**"
       - "package.json"
       - "package-lock.json"
-      - "vite.config.mjs"
-      - "babel.config.js"
+      - "vite.config.ts"
+      - "babel.config.cts"
       - ".github/workflows/publish-storybook.yml"
 
 permissions:

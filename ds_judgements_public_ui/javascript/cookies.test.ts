@@ -32,7 +32,7 @@ async function gtmScripts() {
 
 describe("setupCookies", () => {
   beforeEach(() => {
-    jest.resetModules(); // gtm_script.js only runs once otherwise
+    jest.resetModules(); // The GTM module only runs once otherwise.
     document.cookie.split("; ").forEach((cookie) => {
       const name = cookie.split("=")[0];
       document.cookie = `${name}=; max-age=0; ${SHARED}`;

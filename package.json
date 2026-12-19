@@ -1,8 +1,8 @@
 {
   "name": "ds-judgments-public-ui",
   "version": "1.0.0",
+  "type": "module",
   "description": "",
-  "main": "index.js",
   "directories": {
     "doc": "docs"
   },
@@ -12,7 +12,7 @@
     "dev": "vite",
     "lint:scss": "npx stylelint '**/*.scss'",
     "test": "npx jest",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p storybook/tsconfig.json && tsc --noEmit -p tsconfig.config.json",
     "storybook": "storybook dev -p 6006 --config-dir storybook/.storybook",
     "build-storybook": "storybook build --config-dir storybook/.storybook"
   },
@@ -35,6 +35,7 @@
     "@storybook/addon-designs": "11.1.4",
     "@storybook/addon-docs": "10.6.10",
     "@storybook/html-vite": "10.6.10",
+    "@types/node": "^24.19.5",
     "babel-jest": "30.5.0",
     "jest": "30.5.0",
     "jest-environment-jsdom": "30.5.0",
@@ -43,6 +44,7 @@
     "stylelint-config-clean-order": "10.0.0",
     "stylelint-config-standard-scss": "18.0.0",
     "stylelint-order": "9.0.0",
+    "ts-node": "^10.9.2",
     "typescript": "7.0.2",
     "vite": "8.4.4"
   },
