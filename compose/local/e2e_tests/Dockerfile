@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/playwright/python:v1.66.0-noble@sha256:32b42101e8c7e01caef809e7211a7114be177e3ebf4ebc68220fe66d2d316f9a
+FROM mcr.microsoft.com/playwright/python:v1.66.1-noble@sha256:3904b649889b853eb51d148a6d0aa07e6c3146d749ec99ec894d0c265143fb8c
 WORKDIR /app
 
 COPY requirements.txt .
