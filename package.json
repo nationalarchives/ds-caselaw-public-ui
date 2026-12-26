@@ -31,7 +31,7 @@
     "@babel/core": "8.1.9",
     "@babel/preset-env": "8.1.5",
     "@babel/preset-typescript": "8.1.8",
-    "@chromatic-com/storybook": "5.6.1",
+    "@chromatic-com/storybook": "5.6.2",
     "@storybook/addon-designs": "11.1.4",
     "@storybook/addon-docs": "10.6.11",
     "@storybook/html-vite": "10.6.11",
