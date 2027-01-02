@@ -39,5 +39,5 @@ memray==1.21.0
 # django cors headers
 django-cors-headers
 
-vcrpy==9.4.2
+vcrpy==10.0.0
 pyyaml==6.0.5
